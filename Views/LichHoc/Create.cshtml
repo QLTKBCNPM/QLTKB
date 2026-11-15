@@ -1,0 +1,521 @@
+﻿
+@model QLTKB.Models.LichHoc
+
+@{
+    ViewData["Title"] = "Tạo lịch học";
+    var cheDoNhom = ViewBag.CheDoNhom as string ?? "chon";
+    var goiY = ViewBag.LichGoiY as List<(int Thu, int Tiet)>;
+}
+
+<style>
+    .schedule-form {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        max-width: 850px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 13px;
+    }
+
+    .mode-box {
+        padding: 15px;
+        margin-bottom: 18px;
+        background: #f7f9fc;
+        border: 1px solid #d9e0e8;
+        border-radius: 7px;
+    }
+
+    .new-group-box {
+        padding: 18px;
+        margin-bottom: 18px;
+        background: #f2f7fc;
+        border: 1px solid #cbdff1;
+        border-radius: 8px;
+    }
+
+    .suggestion-box {
+        margin-top: 22px;
+        padding: 18px;
+        background: #f2f7fc;
+        border: 1px solid #cbdff1;
+        border-radius: 8px;
+    }
+
+        .suggestion-box h5 {
+            color: #263e59;
+            margin-bottom: 15px;
+        }
+
+    .suggestion-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        margin-bottom: 9px;
+        background: white;
+        border: 1px solid #d9e0e8;
+        border-radius: 6px;
+    }
+
+        .suggestion-item span {
+            color: #34465e;
+            font-size: 14px;
+        }
+
+    .btn-suggestion {
+        background: #2875bb;
+        color: white;
+        border: none;
+        padding: 7px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+        .btn-suggestion:hover {
+            background: #1d5e99;
+        }
+
+    .suggestion-note {
+        color: #68788c;
+        font-size: 13px;
+        margin-top: 12px;
+    }
+</style>
+
+<h2 class="mb-4">Tạo lịch học</h2>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>Thông tin lớp học phần</strong>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label">Lớp học phần</label>
+
+                <select id="LopHocPhanID"
+                        name="LopHocPhanID"
+                        class="form-select"
+                        asp-items="ViewBag.LopHocPhanID"
+                        required>
+                    <option value="">-- Chọn lớp học phần --</option>
+                </select>
+
+                <span class="text-danger">
+                    @Html.ValidationMessage("LopHocPhanID")
+                </span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">
+                    Hình thức nhóm lớp học phần
+                </label>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="cheDoNhom"
+                           id="chonNhom"
+                           value="chon"
+                           checked="@(cheDoNhom == "chon")" />
+
+                    <label class="form-check-label" for="chonNhom">
+                        Chọn nhóm đã có
+                    </label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="cheDoNhom"
+                           id="taoNhom"
+                           value="tao"
+                           checked="@(cheDoNhom == "tao")" />
+
+                    <label class="form-check-label" for="taoNhom">
+                        Tạo nhóm mới
+                    </label>
+                </div>
+            </div>
+
+            <div id="khuVucChonNhom" class="mb-3">
+                <label class="form-label">Nhóm lớp học phần</label>
+
+                <select asp-for="NhomLopHocPhanID"
+                        id="NhomLopHocPhanID"
+                        class="form-select"
+                        asp-items="ViewBag.NhomLopHocPhanID">
+                    <option value="">-- Chọn nhóm --</option>
+                </select>
+
+                <p id="thongBaoNhom" class="text-muted small mt-1">
+                    Vui lòng chọn lớp học phần trước.
+                </p>
+
+                <span asp-validation-for="NhomLopHocPhanID"
+                      class="text-danger"></span>
+            </div>
+
+            <div id="khuVucTaoNhom" style="display:none;">
+                <hr />
+                <h5>Thông tin nhóm mới</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">Mã nhóm</label>
+
+                    <input name="MaNhom"
+                           id="MaNhom"
+                           class="form-control"
+                           value="@ViewData["MaNhom"]"
+                           placeholder="Ví dụ: N01" />
+
+                    <span class="text-danger">
+                        @Html.ValidationMessage("MaNhom")
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Tên nhóm</label>
+
+                    <input name="TenNhom"
+                           id="TenNhom"
+                           class="form-control"
+                           value="@ViewData["TenNhom"]"
+                           placeholder="Nhập tên nhóm" />
+
+                    <span class="text-danger">
+                        @Html.ValidationMessage("TenNhom")
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Giảng viên</label>
+
+                    <select name="GiangVienID"
+                            id="GiangVienID"
+                            class="form-select">
+                        <option value="">-- Chọn giảng viên --</option>
+
+                        @foreach (var gv in
+                            (IEnumerable<SelectListItem>)ViewBag.GiangVienID)
+                        {
+                            <option value="@gv.Value"
+                                    selected="@(gv.Value == ViewData["GiangVienID"]?.ToString())">
+                                @gv.Text
+                            </option>
+                        }
+                    </select>
+
+                    <span class="text-danger">
+                        @Html.ValidationMessage("GiangVienID")
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Phòng học</label>
+
+                    <select name="PhongHocID"
+                            id="PhongHocID"
+                            class="form-select">
+                        <option value="">-- Chọn phòng học --</option>
+
+                        @foreach (var phong in
+                            (IEnumerable<SelectListItem>)ViewBag.PhongHocID)
+                        {
+                            <option value="@phong.Value"
+                                    selected="@(phong.Value == ViewData["PhongHocID"]?.ToString())">
+                                @phong.Text
+                            </option>
+                        }
+                    </select>
+
+                    <span class="text-danger">
+                        @Html.ValidationMessage("PhongHocID")
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Sĩ số dự kiến</label>
+
+                    <input type="number"
+                           name="SiSoDuKien"
+                           id="SiSoDuKien"
+                           class="form-control"
+                           min="1"
+                           value="@ViewData["SiSoDuKien"]"
+                           placeholder="Nhập sĩ số dự kiến" />
+
+                    <span class="text-danger">
+                        @Html.ValidationMessage("SiSoDuKien")
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>Thông tin lịch học</strong>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <label asp-for="ThuTrongTuan" class="form-label">
+                    Thứ trong tuần
+                </label>
+
+                <select asp-for="ThuTrongTuan" class="form-select">
+                    <option value="">-- Chọn thứ --</option>
+                    <option value="2">Thứ 2</option>
+                    <option value="3">Thứ 3</option>
+                    <option value="4">Thứ 4</option>
+                    <option value="5">Thứ 5</option>
+                    <option value="6">Thứ 6</option>
+                    <option value="7">Thứ 7</option>
+                    <option value="8">Chủ nhật</option>
+                </select>
+
+                <span asp-validation-for="ThuTrongTuan"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TietBatDau" class="form-label">
+                    Tiết bắt đầu
+                </label>
+
+                <select asp-for="TietBatDau" class="form-select">
+                    <option value="">-- Chọn tiết bắt đầu --</option>
+
+                    @for (int i = 1; i <= 10; i++)
+                    {
+                        <option value="@i">Tiết @i</option>
+                    }
+                </select>
+
+                <span asp-validation-for="TietBatDau"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SoTiet" class="form-label">
+                    Số tiết học
+                </label>
+
+                <select asp-for="SoTiet" class="form-select">
+                    <option value="">-- Chọn số tiết --</option>
+
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i">@i tiết</option>
+                    }
+                </select>
+
+                <span asp-validation-for="SoTiet"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NgayBatDau" class="form-label">
+                    Ngày bắt đầu
+                </label>
+
+                <input asp-for="NgayBatDau"
+                       type="date"
+                       class="form-control" />
+
+                <span asp-validation-for="NgayBatDau"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NgayKetThuc" class="form-label">
+                    Ngày kết thúc
+                </label>
+
+                <input asp-for="NgayKetThuc"
+                       type="date"
+                       class="form-control" />
+
+                <span asp-validation-for="NgayKetThuc"
+                      class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    @if (goiY != null)
+    {
+        <div class="suggestion-box">
+            <h5>Gợi ý khung giờ khác</h5>
+
+            @if (goiY.Count > 0)
+            {
+                @foreach (var item in goiY)
+                {
+                    <div class="suggestion-item">
+                        <span>
+                            Thứ @item.Thu, bắt đầu từ tiết @item.Tiet,
+                            @Model.SoTiet tiết
+                        </span>
+
+                        <button type="button"
+                                class="btn-suggestion"
+                                onclick="chonGoiY(@item.Thu, @item.Tiet)">
+                            Chọn khung giờ
+                        </button>
+                    </div>
+                }
+
+                <p class="suggestion-note">
+                    Chọn một khung giờ để tự động điền vào thông tin lịch học.
+                </p>
+            }
+            else
+            {
+                <p class="text-warning mb-0">
+                    Không tìm thấy khung giờ phù hợp.
+                </p>
+            }
+        </div>
+    }
+
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">
+            Lưu lịch học
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Quay lại
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const lopHocPhan = document.getElementById("LopHocPhanID");
+        const nhomHocPhan = document.getElementById("NhomLopHocPhanID");
+
+        const khuVucChonNhom = document.getElementById("khuVucChonNhom");
+        const khuVucTaoNhom = document.getElementById("khuVucTaoNhom");
+
+        const thongBaoNhom = document.getElementById("thongBaoNhom");
+
+        const radioChonNhom = document.getElementById("chonNhom");
+        const radioTaoNhom = document.getElementById("taoNhom");
+
+        const selectedNhomId =
+            "@(Model?.NhomLopHocPhanID ?? 0)";
+
+        // Chuyển đổi giữa chọn nhóm có sẵn và tạo nhóm mới.
+        function capNhatCheDoNhom() {
+            if (radioTaoNhom.checked) {
+                khuVucChonNhom.style.display = "none";
+                khuVucTaoNhom.style.display = "block";
+                nhomHocPhan.disabled = true;
+            } else {
+                khuVucChonNhom.style.display = "block";
+                khuVucTaoNhom.style.display = "none";
+                nhomHocPhan.disabled = false;
+            }
+        }
+
+        radioChonNhom.addEventListener("change", capNhatCheDoNhom);
+        radioTaoNhom.addEventListener("change", capNhatCheDoNhom);
+
+        // Lấy nhóm theo lớp học phần được chọn.
+        async function napNhom(lopHocPhanID, nhomCanChon = "") {
+            nhomHocPhan.innerHTML =
+                '<option value="">-- Chọn nhóm --</option>';
+
+            if (!lopHocPhanID) {
+                nhomHocPhan.disabled = true;
+                thongBaoNhom.textContent =
+                    "Vui lòng chọn lớp học phần trước.";
+                return;
+            }
+
+            try {
+                thongBaoNhom.textContent = "Đang tải danh sách nhóm...";
+
+                const response = await fetch(
+                    `/LichHoc/LayNhomTheoLopHocPhan?lopHocPhanID=${lopHocPhanID}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Không thể tải danh sách nhóm.");
+                }
+
+                const danhSach = await response.json();
+
+                danhSach.forEach(function (nhom) {
+                    const option = document.createElement("option");
+
+                    option.value = nhom.id;
+                    option.textContent = nhom.text;
+
+                    if (String(nhom.id) === String(nhomCanChon)) {
+                        option.selected = true;
+                    }
+
+                    nhomHocPhan.appendChild(option);
+                });
+
+                nhomHocPhan.disabled = false;
+
+                if (danhSach.length === 0) {
+                    thongBaoNhom.textContent =
+                        "Lớp học phần này chưa có nhóm. Bạn có thể tạo nhóm mới.";
+                } else {
+                    thongBaoNhom.textContent =
+                        "Đã tải " + danhSach.length + " nhóm lớp học phần.";
+                }
+            } catch (error) {
+                thongBaoNhom.textContent =
+                    "Có lỗi khi tải danh sách nhóm.";
+                console.error(error);
+            }
+        }
+
+        lopHocPhan.addEventListener("change", function () {
+            napNhom(lopHocPhan.value);
+        });
+
+        // Chọn khung giờ được gợi ý.
+        function chonGoiY(thu, tiet) {
+            document.getElementById("ThuTrongTuan").value = thu;
+            document.getElementById("TietBatDau").value = tiet;
+
+            document.getElementById("ThuTrongTuan")
+                .scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        // Khởi tạo giao diện khi mở trang.
+        document.addEventListener("DOMContentLoaded", function () {
+            capNhatCheDoNhom();
+
+            if (lopHocPhan.value) {
+                napNhom(lopHocPhan.value, selectedNhomId);
+            }
+        });
+    </script>
+}
+```

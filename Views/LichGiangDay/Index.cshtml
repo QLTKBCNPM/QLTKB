@@ -1,0 +1,239 @@
+﻿@model IEnumerable<QLTKB.Models.LichHoc>
+
+@{
+    ViewData["Title"] = "Lịch giảng dạy";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+
+    var danhSach = Model?.ToList()
+        ?? new List<QLTKB.Models.LichHoc>();
+}
+
+<style>
+    .lich-page {
+        padding: 20px 24px;
+        color: #263b53;
+    }
+
+    .lich-header {
+        margin-bottom: 20px;
+    }
+
+        .lich-header h2 {
+            color: #174f87;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .lich-header p {
+            color: #718096;
+            font-size: 14px;
+            margin: 0;
+        }
+
+    .lich-content {
+        background: #fff;
+        border: 1px solid #e2eaf3;
+        border-radius: 10px;
+        padding: 18px;
+        box-shadow: 0 2px 8px rgba(30, 64, 110, 0.04);
+    }
+
+    .lich-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+        .lich-toolbar h5 {
+            color: #174f87;
+            font-size: 17px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+    .lich-search {
+        width: 300px;
+        max-width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #d8e2ee;
+        border-radius: 7px;
+        outline: none;
+        font-size: 14px;
+    }
+
+        .lich-search:focus {
+            border-color: #3985d6;
+            box-shadow: 0 0 0 3px rgba(57, 133, 214, 0.1);
+        }
+
+    .lich-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+        .lich-table thead th {
+            background: #edf5ff;
+            color: #245b94;
+            font-weight: 600;
+            padding: 12px 10px;
+            white-space: nowrap;
+            border-bottom: 1px solid #dce8f5;
+        }
+
+        .lich-table tbody td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #edf1f6;
+            vertical-align: middle;
+        }
+
+        .lich-table tbody tr:hover {
+            background: #f6f9fd;
+        }
+
+    .ma-nhom {
+        color: #2469ad;
+        font-weight: 600;
+    }
+
+    .tiet-hoc {
+        display: inline-block;
+        background: #edf5ff;
+        color: #245b94;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .lich-empty {
+        text-align: center;
+        padding: 35px 10px;
+        color: #718096;
+    }
+
+    @@media (max-width: 768px) {
+        .lich-page {
+            padding: 15px;
+        }
+
+        .lich-content {
+            padding: 12px;
+        }
+
+        .lich-toolbar {
+            align-items: stretch;
+        }
+
+        .lich-search {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="lich-page">
+
+    <div class="lich-header">
+        <h2>Lịch giảng dạy</h2>
+        <p>Theo dõi lịch học và các nhóm lớp học phần được phân công.</p>
+    </div>
+
+    <div class="lich-content">
+
+        <div class="lich-toolbar">
+            <h5>Danh sách lịch giảng dạy (@danhSach.Count)</h5>
+
+            <input type="text"
+                   id="searchSchedule"
+                   class="lich-search"
+                   placeholder="Tìm học phần, mã nhóm, phòng học..." />
+        </div>
+
+        @if (danhSach.Count == 0)
+        {
+            <div class="lich-empty">
+                <h5>Chưa có lịch giảng dạy</h5>
+                <p>Hiện tại bạn chưa có lịch học được phân công.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="lich-table">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Thứ</th>
+                            <th>Học phần</th>
+                            <th>Mã nhóm</th>
+                            <th>Tên nhóm</th>
+                            <th>Tiết bắt đầu</th>
+                            <th>Số tiết</th>
+                            <th>Phòng học</th>
+                            <th>Ngày bắt đầu</th>
+                            <th>Ngày kết thúc</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="scheduleTableBody">
+                        @{
+                            int stt = 1;
+                        }
+
+                        @foreach (var item in danhSach)
+                        {
+                            <tr>
+                                <td>@stt</td>
+                                <td>Thứ @item.ThuTrongTuan</td>
+                                <td>
+                                    @item.NhomLopHocPhan?.LopHocPhan?.HocPhan?.TenHocPhan
+                                </td>
+                                <td class="ma-nhom">
+                                    @item.NhomLopHocPhan?.MaNhom
+                                </td>
+                                <td>
+                                    @item.NhomLopHocPhan?.TenNhom
+                                </td>
+                                <td>
+                                    <span class="tiet-hoc">
+                                        Tiết @item.TietBatDau
+                                    </span>
+                                </td>
+                                <td>@item.SoTiet</td>
+                                <td>
+                                    @item.NhomLopHocPhan?.PhongHoc?.MaPhong
+                                </td>
+                                <td>
+                                    @item.NgayBatDau.ToString("dd/MM/yyyy")
+                                </td>
+                                <td>
+                                    @item.NgayKetThuc.ToString("dd/MM/yyyy")
+                                </td>
+                            </tr>
+
+                            stt++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </div>
+</div>
+
+<script>
+    document.getElementById("searchSchedule")?.addEventListener("input", function () {
+        var tuKhoa = this.value.toLowerCase();
+        var rows = document.querySelectorAll("#scheduleTableBody tr");
+
+        rows.forEach(function (row) {
+            row.style.display =
+                row.innerText.toLowerCase().includes(tuKhoa) ? "" : "none";
+        });
+    });
+</script>
+

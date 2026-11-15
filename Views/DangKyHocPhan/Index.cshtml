@@ -1,0 +1,197 @@
+﻿@model IEnumerable<QLTKB.Models.NhomLopHocPhan>
+
+@{
+    ViewData["Title"] = "Đăng ký học phần";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+
+    var nhomDaDangKy = ViewBag.NhomDaDangKy as List<int>
+        ?? new List<int>();
+}
+
+<style>
+    .page-title {
+        color: #1e3a5f;
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .page-description {
+        color: #64748b;
+        margin-bottom: 22px;
+    }
+
+    .search-box {
+        width: 100%;
+        max-width: 400px;
+        padding: 10px 14px;
+        border: 1px solid #dbe3ed;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        outline: none;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 10px;
+        overflow-x: auto;
+        border: 1px solid #e2e8f0;
+    }
+
+    .registration-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+    }
+
+        .registration-table th {
+            background: #eff6ff;
+            color: #1e3a5f;
+            padding: 13px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .registration-table td {
+            padding: 13px;
+            border-top: 1px solid #e2e8f0;
+            color: #334155;
+        }
+
+    .btn-register {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+        .btn-register:hover {
+            background: #1d4ed8;
+        }
+
+    .registered {
+        color: #15803d;
+        font-weight: 600;
+    }
+
+    .notice {
+        padding: 12px 16px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-radius: 8px;
+        margin-bottom: 18px;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 25px;
+        color: #64748b;
+    }
+</style>
+
+<h2 class="page-title">Đăng ký học phần</h2>
+
+<p class="page-description">
+    Danh sách các nhóm lớp học phần hiện đang mở đăng ký.
+</p>
+
+@if (TempData["ThongBao"] != null)
+{
+    <div class="notice">
+        @TempData["ThongBao"]
+    </div>
+}
+
+<input type="text"
+       id="searchInput"
+       class="search-box"
+       placeholder="Tìm theo mã nhóm hoặc mã lớp học phần..." />
+
+<div class="table-container">
+    <table class="registration-table" id="registrationTable">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Mã lớp học phần</th>
+                <th>Mã nhóm</th>
+                <th>Tên nhóm</th>
+                <th>Sĩ số dự kiến</th>
+                <th>Đăng ký</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @{
+                int stt = 0;
+            }
+
+            @foreach (var item in Model)
+            {
+                stt++;
+
+                <tr>
+                    <td>@stt</td>
+
+                    <td>
+                        @item.LopHocPhan?.MaLopHocPhan
+                    </td>
+
+                    <td>@item.MaNhom</td>
+
+                    <td>@item.TenNhom</td>
+
+                    <td>@item.SiSoDuKien</td>
+
+                    <td>
+                        @if (nhomDaDangKy.Contains(item.NhomLopHocPhanID))
+                        {
+                            <span class="registered">
+                                Đã đăng ký
+                            </span>
+                        }
+                        else
+                        {
+                            <form asp-action="DangKy"
+                                  asp-controller="DangKyHocPhan"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@item.NhomLopHocPhanID" />
+
+                                <button type="submit"
+                                        class="btn-register">
+                                    Đăng ký
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="6" class="empty-message">
+                        Hiện chưa có nhóm lớp học phần nào mở đăng ký.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script>
+    document.getElementById("searchInput").addEventListener("input", function () {
+        var keyword = this.value.toLowerCase();
+        var rows = document.querySelectorAll("#registrationTable tbody tr");
+
+        rows.forEach(function (row) {
+            var content = row.innerText.toLowerCase();
+            row.style.display = content.includes(keyword) ? "" : "none";
+        });
+    });
+</script>
+

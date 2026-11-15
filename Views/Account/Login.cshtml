@@ -102,7 +102,13 @@
         <h2>HỆ THỐNG QLTKB</h2>
         <p class="subtitle">Đăng nhập tài khoản của bạn</p>
 
-        <form>
+        <form asp-controller="Account" asp-action="Login" method="post">
+            @if (ViewBag.Error != null)
+            {
+                <p style="color:red; text-align:center;">
+                    @ViewBag.Error
+                </p>
+            }
             <label for="username">Tên đăng nhập</label>
             <input id="username"
                    name="username"

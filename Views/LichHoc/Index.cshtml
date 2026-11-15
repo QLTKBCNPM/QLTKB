@@ -1,0 +1,434 @@
+﻿@model IEnumerable<QLTKB.Models.LopHocPhan>
+
+@{
+    ViewData["Title"] = "Quản lý lịch học";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var danhSachLop = Model.ToList();
+
+    int tongLich = danhSachLop.Sum(lhp =>
+        lhp.NhomLopHocPhans.Sum(n => n.LichHocs.Count));
+}
+
+<style>
+    .schedule-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+    }
+
+        .schedule-header h1 {
+            font-size: 25px;
+            color: #263e59;
+            margin-bottom: 7px;
+        }
+
+        .schedule-header p {
+            color: #8491a2;
+            font-size: 14px;
+            margin: 0;
+        }
+
+    .schedule-count {
+        color: #66768a;
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+
+    .schedule-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+        .schedule-table th {
+            background: #2875bb;
+            color: white;
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .schedule-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e8edf3;
+            font-size: 14px;
+            color: #46566b;
+        }
+
+        .schedule-table tr:hover {
+            background: #f5f9fd;
+        }
+
+    /* Dòng lớp học phần lớn */
+    .parent-row {
+        background: #edf4fb;
+        font-weight: 600;
+    }
+
+        .parent-row td {
+            color: #263e59;
+        }
+
+    /* Dòng nhóm lớp học phần */
+    .group-row {
+        background: #f7f9fc;
+    }
+
+        .group-row td {
+            color: #365875;
+        }
+
+    /* Dòng lịch học */
+    .schedule-row td {
+        background: white;
+    }
+
+    .tree-toggle {
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        color: #2875bb;
+        font-size: 16px;
+        font-weight: bold;
+        margin-right: 7px;
+        padding: 3px 6px;
+    }
+
+        .tree-toggle:hover {
+            color: #1d5e99;
+        }
+
+    .tree-indent {
+        padding-left: 30px !important;
+    }
+
+    .group-info {
+        font-size: 13px;
+        color: #8491a2;
+        font-weight: normal;
+    }
+
+    .btn-custom {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        text-decoration: none;
+        font-weight: 600;
+        margin-right: 4px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-add {
+        background: #2875bb;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+        .btn-add:hover {
+            background: #1d5e99;
+            color: white;
+        }
+
+    .btn-edit {
+        background: #fff3cd;
+        color: #946c19;
+    }
+
+        .btn-edit:hover {
+            background: #ffe5a0;
+            color: #76530e;
+        }
+
+    .btn-delete {
+        background: #ffe5e5;
+        color: #c0392b;
+    }
+
+        .btn-delete:hover {
+            background: #ffd0d0;
+            color: #a52727;
+        }
+
+    .empty-message {
+        text-align: center;
+        padding: 30px !important;
+        color: #8491a2 !important;
+    }
+
+    .success-message {
+        background: #e7f6ed;
+        color: #16834b;
+        padding: 12px 15px;
+        border-radius: 7px;
+        margin-bottom: 18px;
+    }
+
+    .empty-schedule {
+        color: #8491a2;
+        font-style: italic;
+    }
+</style>
+
+<div class="schedule-header">
+    <div>
+        <h1>Quản lý lịch học</h1>
+        <p>Quản lý lịch học theo lớp học phần và nhóm lớp học phần</p>
+    </div>
+
+    <a asp-action="Create" class="btn-add">
+        + Thêm lịch học
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="success-message">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="schedule-count">
+    Tổng số lớp học phần: <strong>@danhSachLop.Count</strong>
+    &nbsp;|&nbsp;
+    Tổng số lịch học: <strong>@tongLich</strong>
+</div>
+
+<div style="overflow-x: auto;">
+    <table class="schedule-table">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Lớp học phần / Nhóm</th>
+                <th>Học phần</th>
+                <th>Học kỳ</th>
+                <th>Thứ</th>
+                <th>Tiết bắt đầu</th>
+                <th>Số tiết</th>
+                <th>Ngày bắt đầu</th>
+                <th>Ngày kết thúc</th>
+                <th>Phòng</th>
+                <th>Giảng viên</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (danhSachLop.Any())
+            {
+                int stt = 1;
+
+                @foreach (var lop in danhSachLop)
+                {
+                    var idLop = "lop_" + lop.LopHocPhanID;
+
+                    <!-- LỚP HỌC PHẦN LỚN -->
+                    <tr class="parent-row">
+                        <td>@stt</td>
+
+                        <td colspan="10">
+                            <button type="button"
+                                    class="tree-toggle"
+                                    data-target="@idLop"
+                                    onclick="toggleTree('@idLop', this)">
+                                ▶
+                            </button>
+
+                            <strong>@lop.MaLopHocPhan</strong>
+
+                            <span class="group-info">
+                                (@lop.NhomLopHocPhans.Count nhóm)
+                            </span>
+                        </td>
+
+                        <td></td>
+                    </tr>
+
+                    @foreach (var nhom in lop.NhomLopHocPhans.OrderBy(n => n.MaNhom))
+                    {
+                        var idNhom = "nhom_" + nhom.NhomLopHocPhanID;
+
+                        <!-- NHÓM LỚP HỌC PHẦN -->
+                        <tr class="group-row"
+                            data-parent-row="@idLop"
+                            style="display: none;">
+
+                            <td></td>
+
+                            <td class="tree-indent">
+                                <button type="button"
+                                        class="tree-toggle"
+                                        onclick="toggleTree('@idNhom', this)">
+                                    ▶
+                                </button>
+
+                                <strong>@nhom.MaNhom</strong>
+                                <div class="group-info">
+                                    @nhom.TenNhom
+                                </div>
+                            </td>
+
+                            <td colspan="10">
+                                Sĩ số dự kiến: @nhom.SiSoDuKien
+                                &nbsp;|&nbsp;
+                                Phòng: @(nhom.PhongHoc?.TenPhong ?? "Chưa có thông tin")
+                                &nbsp;|&nbsp;
+                                Giảng viên: @(nhom.GiangVien?.TaiKhoan?.HoTen ?? "Chưa có thông tin")
+                                &nbsp;|&nbsp;
+                                @(nhom.TrangThai ? "Đang hoạt động" : "Ngừng hoạt động")
+                            </td>
+                        </tr>
+
+                        @if (nhom.LichHocs.Any())
+                        {
+                            @foreach (var lich in nhom.LichHocs
+                                .OrderBy(l => l.ThuTrongTuan)
+                                .ThenBy(l => l.TietBatDau))
+                            {
+                                <!-- LỊCH HỌC CỦA NHÓM -->
+                                <tr class="schedule-row"
+                                    data-group-row="@idNhom"
+                                    style="display: none;">
+
+                                    <td></td>
+
+                                    <td class="tree-indent">
+                                        <span style="color: #8491a2;">
+                                            ↳ Lịch học
+                                        </span>
+                                    </td>
+
+                                    <td>@(lop.HocPhan?.TenHocPhan ?? "N/A")</td>
+
+                                    <td>@(lop.HocKy?.TenHocKy ?? "N/A")</td>
+
+                                    <td>
+                                        @(lich.ThuTrongTuan == 8
+                                            ? "Chủ nhật"
+                                            : "Thứ " + lich.ThuTrongTuan)
+                                    </td>
+
+                                    <td>@lich.TietBatDau</td>
+
+                                    <td>@lich.SoTiet</td>
+
+                                    <td>@lich.NgayBatDau.ToString("dd/MM/yyyy")</td>
+
+                                    <td>@lich.NgayKetThuc.ToString("dd/MM/yyyy")</td>
+
+                                    <td>@(nhom.PhongHoc?.TenPhong ?? "Chưa có thông tin")</td>
+
+                                    <td>@(nhom.GiangVien?.TaiKhoan?.HoTen ?? "Chưa có thông tin")</td>
+
+                                    <td>
+                                        <a asp-action="Edit"
+                                           asp-route-id="@lich.LichHocID"
+                                           class="btn-custom btn-edit">
+                                            Sửa
+                                        </a>
+
+                                        <form asp-action="Delete"
+                                              asp-route-id="@lich.LichHocID"
+                                              method="post"
+                                              style="display:inline;"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn xóa lịch học này không?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn-custom btn-delete">
+                                                Xóa
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="schedule-row"
+                                data-group-row="@idNhom"
+                                style="display: none;">
+
+                                <td></td>
+                                <td colspan="11" class="empty-schedule tree-indent">
+                                    Nhóm này chưa có lịch học.
+                                </td>
+                            </tr>
+                        }
+                    }
+
+                    @if (!lop.NhomLopHocPhans.Any())
+                    {
+                        <tr data-parent-row="@idLop"
+                            style="display: none;">
+
+                            <td></td>
+                            <td colspan="11" class="empty-schedule tree-indent">
+                                Lớp học phần này chưa có nhóm.
+                            </td>
+                        </tr>
+                    }
+
+                    stt++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="12" class="empty-message">
+                        Chưa có lớp học phần nào trong hệ thống.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function toggleTree(id, button) {
+        const rows = document.querySelectorAll(
+            '[data-parent-row="' + id + '"], [data-group-row="' + id + '"]'
+        );
+
+        let dangMo = button.innerText.trim() === "▼";
+
+        rows.forEach(function (row) {
+            row.style.display = dangMo ? "none" : "table-row";
+
+            // Khi đóng lớp hoặc nhóm, đóng luôn các cấp bên dưới
+            if (dangMo) {
+                const nestedButton = row.querySelector(".tree-toggle");
+
+                if (nestedButton) {
+                    const nestedId = nestedButton.getAttribute("data-target");
+
+                    if (nestedId) {
+                        const nestedRows = document.querySelectorAll(
+                            '[data-parent-row="' + nestedId + '"], [data-group-row="' + nestedId + '"]'
+                        );
+
+                        nestedRows.forEach(function (nestedRow) {
+                            nestedRow.style.display = "none";
+                        });
+
+                        nestedButton.innerText = "▶";
+                    }
+                }
+            }
+        });
+
+        button.innerText = dangMo ? "▶" : "▼";
+    }
+</script>

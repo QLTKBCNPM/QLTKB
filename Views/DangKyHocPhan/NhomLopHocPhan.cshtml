@@ -1,0 +1,201 @@
+﻿@model IEnumerable<QLTKB.Models.DangKyHocPhan>
+
+@{
+    ViewData["Title"] = "Nhóm lớp học phần";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<style>
+    .page-title {
+        color: #1e3a5f;
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .page-description {
+        color: #64748b;
+        margin-bottom: 22px;
+    }
+
+    .group-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 18px;
+    }
+
+    .group-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .group-name {
+        color: #1e40af;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .status {
+        background: #dcfce7;
+        color: #15803d;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .info-item {
+        background: #f8fafc;
+        padding: 12px;
+        border-radius: 7px;
+    }
+
+    .info-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #334155;
+        font-weight: 600;
+    }
+
+    .schedule-title {
+        color: #1e3a5f;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .schedule-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .schedule-table th,
+        .schedule-table td {
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .schedule-table th {
+            background: #eff6ff;
+            color: #1e3a5f;
+        }
+
+    .empty-message {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        color: #64748b;
+    }
+</style>
+
+<h2 class="page-title">Nhóm lớp học phần</h2>
+
+<p class="page-description">
+    Danh sách các nhóm lớp học phần bạn đã đăng ký thành công.
+</p>
+
+@if (Model.Any())
+{
+    @foreach (var item in Model)
+    {
+        var nhom = item.NhomLopHocPhan;
+
+        <div class="group-card">
+            <div class="group-heading">
+                <div class="group-name">
+                    @nhom?.TenNhom
+                </div>
+
+                <span class="status">Đã đăng ký</span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Mã lớp học phần</div>
+                    <div class="info-value">
+                        @nhom?.LopHocPhan?.MaLopHocPhan
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Mã nhóm</div>
+                    <div class="info-value">
+                        @nhom?.MaNhom
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Sĩ số dự kiến</div>
+                    <div class="info-value">
+                        @nhom?.SiSoDuKien
+                    </div>
+                </div>
+            </div>
+
+            <div class="schedule-title">Lịch học</div>
+
+            @if (nhom?.LichHocs != null && nhom.LichHocs.Any())
+            {
+                <div style="overflow-x:auto;">
+                    <table class="schedule-table">
+                        <thead>
+                            <tr>
+                                <th>Thứ</th>
+                                <th>Tiết bắt đầu</th>
+                                <th>Số tiết</th>
+                                <th>Ngày bắt đầu</th>
+                                <th>Ngày kết thúc</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var lich in nhom.LichHocs.OrderBy(l => l.ThuTrongTuan)
+                                                                  .ThenBy(l => l.TietBatDau))
+                            {
+                                <tr>
+                                    <td>Thứ @lich.ThuTrongTuan</td>
+                                    <td>@lich.TietBatDau</td>
+                                    <td>@lich.SoTiet</td>
+                                    <td>@lich.NgayBatDau.ToString("dd/MM/yyyy")</td>
+                                    <td>@lich.NgayKetThuc.ToString("dd/MM/yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p style="color:#64748b;">
+                    Nhóm lớp học phần chưa có lịch học.
+                </p>
+            }
+        </div>
+    }
+}
+else
+{
+    <div class="empty-message">
+        Bạn chưa đăng ký nhóm lớp học phần nào.
+    </div>
+}
+

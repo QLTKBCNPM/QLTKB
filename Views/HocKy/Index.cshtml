@@ -1,0 +1,187 @@
+﻿@model IEnumerable<QLTKB.Models.HocKy>
+
+@{
+    ViewData["Title"] = "Quản lý học kỳ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .semester-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+        .semester-header h1 {
+            font-size: 25px;
+            font-weight: bold;
+            color: #263e59;
+            margin: 0 0 8px;
+        }
+
+        .semester-header p {
+            color: #788596;
+            font-size: 14px;
+            margin: 0;
+        }
+
+    .semester-count {
+        margin-bottom: 15px;
+        color: #66768a;
+        font-size: 14px;
+    }
+
+    .semester-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px #0000000d;
+    }
+
+        .semester-table th {
+            background: #2875bb;
+            color: white;
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .semester-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e8edf3;
+            font-size: 14px;
+            color: #263e59;
+        }
+
+        .semester-table tbody tr:hover {
+            background: #f5f9fd;
+        }
+
+        .semester-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .semester-table th:first-child {
+            border-top-left-radius: 10px;
+        }
+
+        .semester-table th:last-child {
+            border-top-right-radius: 10px;
+        }
+
+        .semester-table .btn {
+            min-width: 50px;
+            margin-right: 4px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            padding: 7px 12px;
+        }
+
+        .semester-table .btn-warning {
+            background: #fff0c2;
+            color: #765000;
+        }
+
+        .semester-table .btn-danger {
+            background: #ffe1e1;
+            color: #c62828;
+        }
+
+    .semester-empty {
+        text-align: center;
+        padding: 30px !important;
+        color: #788596 !important;
+    }
+</style>
+
+<div class="semester-header">
+    <div>
+        <h1>Quản lý học kỳ</h1>
+        <p>Danh sách thông tin học kỳ trong hệ thống</p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        + Thêm học kỳ
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="semester-count">
+    Tổng số học kỳ: <strong>@(Model?.Count() ?? 0)</strong>
+</div>
+
+<table class="semester-table">
+    <thead>
+        <tr>
+            <th>STT</th>
+            <th>Mã học kỳ</th>
+            <th>Tên học kỳ</th>
+            <th>Năm học</th>
+            <th>Ngày bắt đầu</th>
+            <th>Ngày kết thúc</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            int stt = 1;
+
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@stt</td>
+                    <td>@item.MaHocKy</td>
+                    <td>@item.TenHocKy</td>
+                    <td>@item.NamHoc</td>
+                    <td>@item.NgayBatDau.ToString("dd/MM/yyyy")</td>
+                    <td>@item.NgayKetThuc.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@item.HocKyID"
+                           class="btn btn-warning">
+                            Sửa
+                        </a>
+
+                        <form asp-action="Delete"
+                              asp-route-id="@item.HocKyID"
+                              method="post"
+                              style="display:inline;"
+                              onsubmit="return confirm('Bạn có chắc chắn muốn xóa học kỳ này?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="btn btn-danger">
+                                Xóa
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                stt++;
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7" class="semester-empty">
+                    Chưa có dữ liệu học kỳ.
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,245 @@
+﻿@model IEnumerable<QLTKB.Models.LopHocPhan>
+
+@{
+    ViewData["Title"] = "Quản lý lớp học phần";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .class-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+        .class-header h1 {
+            font-size: 25px;
+            font-weight: bold;
+            color: #263e59;
+            margin: 0 0 8px;
+        }
+
+        .class-header p {
+            color: #788596;
+            font-size: 14px;
+            margin: 0;
+        }
+
+    .class-count {
+        margin-bottom: 15px;
+        color: #66768a;
+        font-size: 14px;
+    }
+
+    .class-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px #0000000d;
+    }
+
+        .class-table th {
+            background: #2875bb;
+            color: white;
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .class-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e8edf3;
+            font-size: 14px;
+            color: #263e59;
+        }
+
+        .class-table tbody tr:hover {
+            background: #f5f9fd;
+        }
+
+        .class-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .class-table th:first-child {
+            border-top-left-radius: 10px;
+        }
+
+        .class-table th:last-child {
+            border-top-right-radius: 10px;
+        }
+
+        .class-table .btn {
+            min-width: 50px;
+            margin-right: 4px;
+            margin-bottom: 3px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            padding: 7px 12px;
+        }
+
+        .class-table .btn-warning {
+            background: #fff0c2;
+            color: #765000;
+        }
+
+        .class-table .btn-danger {
+            background: #ffe1e1;
+            color: #c62828;
+        }
+
+        .class-table .btn-success {
+            background: #d9f3e4;
+            color: #16834b;
+        }
+
+    .class-status-active {
+        color: #16834b;
+        font-weight: bold;
+    }
+
+    .class-status-inactive {
+        color: #788596;
+        font-weight: bold;
+    }
+
+    .class-empty {
+        text-align: center;
+        padding: 30px !important;
+        color: #788596 !important;
+    }
+</style>
+
+<div class="class-header">
+    <div>
+        <h1>Quản lý lớp học phần</h1>
+        <p>Danh sách các lớp học phần trong hệ thống</p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        + Thêm lớp học phần
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="class-count">
+    Tổng số lớp học phần: <strong>@(Model?.Count() ?? 0)</strong>
+</div>
+
+<div style="overflow-x:auto;">
+    <table class="class-table">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Mã lớp học phần</th>
+                <th>Học phần</th>
+                <th>Học kỳ</th>
+                <th>Giảng viên</th>
+                <th>Phòng học</th>
+                <th>Sĩ số dự kiến</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                int stt = 1;
+
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@stt</td>
+                        <td>@item.MaLopHocPhan</td>
+                        <td>@item.HocPhan?.TenHocPhan</td>
+                        <td>
+                            @item.HocKy?.TenHocKy
+                            (@item.HocKy?.NamHoc)
+                        </td>
+                        <td>@item.GiangVien?.TaiKhoan?.HoTen</td>
+                        <td>@item.PhongHoc?.MaPhong</td>
+                        <td>@item.SiSoDuKien</td>
+
+                        <td>
+                            @if (item.TrangThai)
+                            {
+                                <span class="class-status-active">
+                                    Hoạt động
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="class-status-inactive">
+                                    Ngừng hoạt động
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (item.TrangThai)
+                            {
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.LopHocPhanID"
+                                   class="btn btn-warning">
+                                    Sửa
+                                </a>
+
+                                <form asp-action="Delete"
+                                      asp-route-id="@item.LopHocPhanID"
+                                      method="post"
+                                      style="display:inline;"
+                                      onsubmit="return confirm('Bạn có chắc chắn muốn ngừng hoạt động lớp học phần này?');">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="btn btn-danger">
+                                        Ngừng hoạt động
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="Restore"
+                                      asp-route-id="@item.LopHocPhanID"
+                                      method="post"
+                                      style="display:inline;"
+                                      onsubmit="return confirm('Bạn có muốn khôi phục lớp học phần này?');">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="btn btn-success">
+                                        Khôi phục
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+
+                    stt++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="9" class="class-empty">
+                        Chưa có lớp học phần nào.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,215 @@
+﻿@model QLTKB.Models.LichHoc
+
+@{
+    ViewData["Title"] = "Sửa lịch học";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .schedule-form-header {
+        margin-bottom: 22px;
+    }
+
+        .schedule-form-header h1 {
+            font-size: 25px;
+            color: #263e59;
+            margin-bottom: 7px;
+        }
+
+        .schedule-form-header p {
+            color: #8491a2;
+            font-size: 14px;
+        }
+
+    .schedule-form {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        max-width: 850px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34465e;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+    .form-control-custom {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #d9e0e8;
+        border-radius: 6px;
+        font-size: 14px;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+        .form-control-custom:focus {
+            border-color: #2875bb;
+            box-shadow: 0 0 0 2px rgba(40,117,187,0.1);
+        }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 13px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+    }
+
+    .btn-save {
+        background: #2875bb;
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .btn-save:hover {
+            background: #1d5e99;
+        }
+
+    .btn-back {
+        background: #e9edf2;
+        color: #46566b;
+        padding: 10px 18px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .btn-back:hover {
+            background: #dce2e9;
+            color: #263e59;
+        }
+</style>
+
+<div class="schedule-form-header">
+    <h1>Sửa lịch học</h1>
+    <p>Cập nhật thông tin lịch học của nhóm lớp học phần.</p>
+</div>
+
+<div class="schedule-form">
+    <form asp-action="Edit"
+          asp-route-id="@Model.LichHocID"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="LichHocID" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"></div>
+
+        <div class="form-group">
+            <label asp-for="NhomLopHocPhanID">Nhóm lớp học phần</label>
+
+            <select asp-for="NhomLopHocPhanID"
+                    asp-items="ViewBag.NhomLopHocPhanID"
+                    class="form-control-custom">
+                <option value="">-- Chọn nhóm lớp học phần --</option>
+            </select>
+
+            <span asp-validation-for="NhomLopHocPhanID"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ThuTrongTuan">Thứ trong tuần</label>
+
+            <select asp-for="ThuTrongTuan"
+                    class="form-control-custom">
+                <option value="2">Thứ 2</option>
+                <option value="3">Thứ 3</option>
+                <option value="4">Thứ 4</option>
+                <option value="5">Thứ 5</option>
+                <option value="6">Thứ 6</option>
+                <option value="7">Thứ 7</option>
+                <option value="8">Chủ nhật</option>
+            </select>
+
+            <span asp-validation-for="ThuTrongTuan"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="TietBatDau">Tiết bắt đầu</label>
+
+            <select asp-for="TietBatDau"
+                    class="form-control-custom">
+                @for (int i = 1; i <= 10; i++)
+                {
+                    <option value="@i">Tiết @i</option>
+                }
+            </select>
+
+            <span asp-validation-for="TietBatDau"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="SoTiet">Số tiết</label>
+
+            <input asp-for="SoTiet"
+                   type="number"
+                   min="1"
+                   max="5"
+                   class="form-control-custom" />
+
+            <span asp-validation-for="SoTiet"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="NgayBatDau">Ngày bắt đầu</label>
+
+            <input asp-for="NgayBatDau"
+                   type="date"
+                   class="form-control-custom" />
+
+            <span asp-validation-for="NgayBatDau"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="NgayKetThuc">Ngày kết thúc</label>
+
+            <input asp-for="NgayKetThuc"
+                   type="date"
+                   class="form-control-custom" />
+
+            <span asp-validation-for="NgayKetThuc"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-save">
+                Lưu thay đổi
+            </button>
+
+            <a asp-action="Index" class="btn-back">
+                Quay lại
+            </a>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+

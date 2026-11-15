@@ -1,0 +1,241 @@
+﻿@model IEnumerable<QLTKB.Models.NhomLopHocPhan>
+
+@{
+    ViewData["Title"] = "Nhóm lớp học phần của tôi";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+
+    var danhSach = Model?.ToList()
+        ?? new List<QLTKB.Models.NhomLopHocPhan>();
+}
+
+<style>
+    .nhom-page {
+        padding: 20px 24px;
+        color: #263b53;
+    }
+
+    .nhom-header {
+        margin-bottom: 20px;
+    }
+
+        .nhom-header h2 {
+            color: #174f87;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .nhom-header p {
+            color: #718096;
+            font-size: 14px;
+            margin: 0;
+        }
+
+    .nhom-content {
+        background: #fff;
+        border: 1px solid #e2eaf3;
+        border-radius: 10px;
+        padding: 18px;
+        box-shadow: 0 2px 8px rgba(30, 64, 110, 0.04);
+    }
+
+    .nhom-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+        .nhom-toolbar h5 {
+            color: #174f87;
+            font-size: 17px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+    .nhom-search {
+        width: 300px;
+        max-width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #d8e2ee;
+        border-radius: 7px;
+        outline: none;
+        font-size: 14px;
+    }
+
+        .nhom-search:focus {
+            border-color: #3985d6;
+            box-shadow: 0 0 0 3px rgba(57, 133, 214, 0.1);
+        }
+
+    .nhom-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+        .nhom-table thead th {
+            background: #edf5ff;
+            color: #245b94;
+            font-weight: 600;
+            padding: 12px 10px;
+            white-space: nowrap;
+            border-bottom: 1px solid #dce8f5;
+        }
+
+        .nhom-table tbody td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #edf1f6;
+            vertical-align: middle;
+        }
+
+        .nhom-table tbody tr:hover {
+            background: #f6f9fd;
+        }
+
+    .ma-nhom {
+        color: #2469ad;
+        font-weight: 600;
+    }
+
+    .trang-thai {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .dang-hoat-dong {
+        background: #e7f6ee;
+        color: #218653;
+    }
+
+    .ngung-hoat-dong {
+        background: #eef0f3;
+        color: #697586;
+    }
+
+    .nhom-empty {
+        text-align: center;
+        padding: 35px 10px;
+        color: #718096;
+    }
+
+    @@media (max-width: 768px) {
+        .nhom-page {
+            padding: 15px;
+        }
+
+        .nhom-content {
+            padding: 12px;
+        }
+
+        .nhom-toolbar {
+            align-items: stretch;
+        }
+
+        .nhom-search {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="nhom-page">
+
+    <div class="nhom-header">
+        <h2>Nhóm lớp học phần của tôi</h2>
+        <p>Danh sách các nhóm lớp học phần được phân công giảng dạy.</p>
+    </div>
+
+    <div class="nhom-content">
+
+        <div class="nhom-toolbar">
+            <h5>Danh sách nhóm lớp học phần (@danhSach.Count)</h5>
+
+            <input type="text"
+                   id="searchGroup"
+                   class="nhom-search"
+                   placeholder="Tìm kiếm nhóm lớp học phần..." />
+        </div>
+
+        @if (danhSach.Count == 0)
+        {
+            <div class="nhom-empty">
+                Hiện tại bạn chưa được phân công nhóm lớp học phần nào.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="nhom-table">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã nhóm</th>
+                            <th>Tên nhóm</th>
+                            <th>Lớp học phần</th>
+                            <th>Học phần</th>
+                            <th>Học kỳ</th>
+                            <th>Phòng học</th>
+                            <th>Sĩ số</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="groupTableBody">
+                        @{
+                            int stt = 1;
+                        }
+
+                        @foreach (var item in danhSach)
+                        {
+                            <tr>
+                                <td>@stt</td>
+                                <td class="ma-nhom">@item.MaNhom</td>
+                                <td>@item.TenNhom</td>
+                                <td>@item.LopHocPhan?.MaLopHocPhan</td>
+                                <td>@item.LopHocPhan?.HocPhan?.TenHocPhan</td>
+                                <td>@item.LopHocPhan?.HocKy?.TenHocKy</td>
+                                <td>@item.PhongHoc?.MaPhong</td>
+                                <td>@item.SiSoDuKien</td>
+                                <td>
+                                    @if (item.TrangThai)
+                                    {
+                                        <span class="trang-thai dang-hoat-dong">
+                                            Đang hoạt động
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="trang-thai ngung-hoat-dong">
+                                            Ngừng hoạt động
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+
+                            stt++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </div>
+</div>
+
+<script>
+    document.getElementById("searchGroup")?.addEventListener("input", function () {
+        var tuKhoa = this.value.toLowerCase();
+        var rows = document.querySelectorAll("#groupTableBody tr");
+
+        rows.forEach(function (row) {
+            row.style.display =
+                row.innerText.toLowerCase().includes(tuKhoa) ? "" : "none";
+        });
+    });
+</script>
